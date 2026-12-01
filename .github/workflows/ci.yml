@@ -42,6 +42,8 @@ jobs:
         env:
           PYTHONWARNINGS: ignore
         run: python .github/ci/check_repo.py "$RUNNER_TEMP/enterprise-attack.json" . "$(command -v sigma)"
+      - name: Coverage layers are up to date
+        run: python .github/ci/build_navigator_layers.py "$RUNNER_TEMP/enterprise-attack.json" . --check
 
   shell-tests:
     name: Shell test scripts (ShellCheck)
