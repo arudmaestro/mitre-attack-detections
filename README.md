@@ -16,6 +16,13 @@ All 706 techniques and sub-techniques of ATT&CK Enterprise v20.1 are covered: 32
 
 Per-platform layers (Windows, Linux, macOS, cloud), coverage by tactic and the colour legend are in [coverage/README.md](coverage/README.md).
 
+## Import packages
+
+- **Splunk Enterprise Security** - an app with 721 correlation searches, index names set once through macros. Download the `.tgz` from [Releases](https://github.com/arudmaestro/mitre-attack-detections/releases/latest).
+- **Microsoft Sentinel** - ARM templates with 684 scheduled analytics rules, one per data source, with Deploy to Azure buttons.
+
+Every rule is installed disabled. Setup, index macros, tuning and deployment: [packages/README.md](packages/README.md).
+
 ## Layout
 
 ```
@@ -30,6 +37,7 @@ detections/<TechniqueID>/<SubTechID>/      # sub-technique content
 templates/        # starting points for new rules and READMEs
 docs/             # conventions and contribution guidance
 coverage/         # ATT&CK Navigator coverage layers (generated)
+packages/         # Splunk app and Sentinel ARM templates (generated)
 ```
 
 Only create folders for the platforms you actually have content for. Techniques with no reliable log-based detection have only a README marked "guidance only".
@@ -49,6 +57,7 @@ See [docs/conventions.md](docs/conventions.md) and [CONTRIBUTING.md](CONTRIBUTIN
 Every push and pull request runs [CI](.github/workflows/ci.yml):
 
 - **Rules and structure** - YAML lint, `sigma check`, ATT&CK v20.1 tags (technique matches the folder, tactics are valid), every Sigma rule has its Splunk and Sentinel queries, every ATT&CK technique has a README, detections have tests, README links resolve, the coverage layers in `coverage/` match the repository content.
+- **Import packages** - the Splunk app and Sentinel templates in `packages/` match the query files, the app passes Splunk AppInspect, and every Sentinel rule validates against Microsoft's ARM schema.
 - **Shell tests** - `bash -n` and ShellCheck for `tests/*.sh`.
 - **PowerShell tests** - parser check and PSScriptAnalyzer (errors) for `tests/*.ps1`.
 

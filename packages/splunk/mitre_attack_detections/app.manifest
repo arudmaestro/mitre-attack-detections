@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "targetWorkloads": [
+    "_search_heads"
+  ],
+  "info": {
+    "title": "MITRE ATT&CK Detections",
+    "id": {
+      "group": null,
+      "name": "mitre_attack_detections",
+      "version": "1.0.0"
+    },
+    "author": [
+      {
+        "name": "Detection Engineering Team",
+        "email": null,
+        "company": null
+      }
+    ],
+    "releaseDate": null,
+    "description": "Splunk Enterprise Security correlation searches for MITRE ATT&CK Enterprise techniques.",
+    "classification": {
+      "intendedAudience": "Security",
+      "categories": [
+        "Security, Fraud & Compliance"
+      ],
+      "developmentStatus": "Production/Stable"
+    },
+    "commonInformationModels": {
+      "Endpoint": ">=4.0"
+    },
+    "license": {
+      "name": "Detection Rule License (DRL) 1.1",
+      "text": "LICENSE.txt",
+      "uri": "https://github.com/arudmaestro/mitre-attack-detections/blob/main/LICENSE"
+    },
+    "privacyPolicy": {
+      "name": null,
+      "text": null,
+      "uri": null
+    },
+    "releaseNotes": {
+      "name": null,
+      "text": "README.txt",
+      "uri": null
+    }
+  },
+  "dependencies": null,
+  "tasks": null,
+  "inputGroups": null,
+  "incompatibleApps": null,
+  "platformRequirements": null
+}

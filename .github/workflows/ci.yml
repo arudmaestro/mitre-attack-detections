@@ -45,6 +45,27 @@ jobs:
       - name: Coverage layers are up to date
         run: python .github/ci/build_navigator_layers.py "$RUNNER_TEMP/enterprise-attack.json" . --check
 
+  packages:
+    name: Import packages (Splunk app, Sentinel templates)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.9"
+          cache: pip
+          cache-dependency-path: .github/ci/requirements-packages.txt
+      - name: Install tools
+        run: pip install -r .github/ci/requirements-packages.txt
+      - name: Packages are up to date
+        run: python .github/ci/build_packages.py . --check --tarball "$RUNNER_TEMP/dist"
+      - name: Splunk AppInspect
+        run: splunk-appinspect inspect "$RUNNER_TEMP"/dist/mitre_attack_detections-*.tgz --ci --log-level ERROR
+      - name: Sentinel templates match the ARM schema
+        env:
+          PYTHONWARNINGS: ignore
+        run: python .github/ci/validate_sentinel_templates.py .
+
   shell-tests:
     name: Shell test scripts (ShellCheck)
     runs-on: ubuntu-24.04

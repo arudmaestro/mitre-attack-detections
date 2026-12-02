@@ -4,7 +4,7 @@
 // Severity: High
 // False positives: Kiosk or legacy systems that deliberately use the Guest account; Microsoft Defender Application Guard, which uses WDAGUtilityAccount on hosts where it is enabled
 // Suggested analytics rule: run every 15m, look back 30m, alert when results > 0.
-// Entity mapping: Host = Computer, Account = SubjectUserName
+// Entity mapping: Host = Computer, Account = TargetUserName
 // The time filter below is for ad-hoc hunting; the analytics rule's lookback applies when scheduled.
 SecurityEvent
 | where TimeGenerated > ago(1d)

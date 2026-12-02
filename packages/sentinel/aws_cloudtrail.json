@@ -1,0 +1,1050 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "MITRE ATT&CK detections for Microsoft Sentinel: Amazon Web Services (AWSCloudTrail table). 17 scheduled analytics rules, deployed disabled unless rulesEnabled is true. Generated from https://github.com/arudmaestro/mitre-attack-detections"
+  },
+  "parameters": {
+    "workspace": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the Log Analytics workspace where Microsoft Sentinel is enabled"
+      }
+    },
+    "rulesEnabled": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Enable the rules on deployment. Keep false, then tune and enable rules one by one."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "1c883bd5-18a0-54c4-871b-333b9c416e75",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS VPC Traffic Mirroring Configured",
+        "description": "Detects creation of AWS VPC Traffic Mirroring sessions, targets, filters or filter rules, which can copy network traffic to an attacker-controlled destination. False positives: Network or security teams configuring traffic mirroring for monitoring. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1020/T1020.001",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"ec2.amazonaws.com\"\n| where EventName in (\"CreateTrafficMirrorSession\", \"CreateTrafficMirrorTarget\", \"CreateTrafficMirrorFilter\", \"CreateTrafficMirrorFilterRule\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Exfiltration"
+        ],
+        "techniques": [
+          "T1020"
+        ],
+        "subTechniques": [
+          "T1020.001"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "28a7759b-e44a-5c34-a830-9d9d6686a096",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS EC2 Instance Connect SSH Key Pushed",
+        "description": "Detects EC2 Instance Connect pushing a temporary SSH public key to an instance or its serial console, enabling direct login. False positives: Administrators using EC2 Instance Connect or the serial console. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1021/T1021.008",
+        "severity": "Low",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"ec2-instance-connect.amazonaws.com\"\n| where EventName in (\"SendSSHPublicKey\", \"SendSerialConsoleSSHPublicKey\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "LateralMovement"
+        ],
+        "techniques": [
+          "T1021"
+        ],
+        "subTechniques": [
+          "T1021.008"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "f885e46d-2284-5272-b3bd-29e39dd4cc6c",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS IAM Access Key or Console Password Created",
+        "description": "Detects creation of IAM access keys and creation or change of console login profiles, which give an attacker persistent credentials. False positives: Administrators onboarding users or rotating keys; Automation that rotates access keys. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1098/T1098.001",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"iam.amazonaws.com\"\n| where EventName in (\"CreateAccessKey\", \"CreateLoginProfile\", \"UpdateLoginProfile\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "subTechniques": [
+          "T1098.001"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "2b4a4cfb-f93b-5436-b11e-ca2e1395e283",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS AdministratorAccess Policy Attached",
+        "description": "Detects the AWS managed AdministratorAccess policy being attached to a user, group or role. False positives: Administrators granting admin rights through change control. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1098/T1098.003",
+        "severity": "High",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"iam.amazonaws.com\"\n| where EventName in (\"AttachUserPolicy\", \"AttachGroupPolicy\", \"AttachRolePolicy\")\n| where RequestParameters contains \"policy/AdministratorAccess\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "subTechniques": [
+          "T1098.003"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "6ce9e693-f9b6-5abb-a5d6-95bcf3788201",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS IAM User Created",
+        "description": "Detects creation of a new IAM user, which can be used as a persistent backdoor account. False positives: Administrators onboarding users; infrastructure-as-code pipelines. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1136/T1136.003",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"iam.amazonaws.com\"\n| where EventName == \"CreateUser\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence"
+        ],
+        "techniques": [
+          "T1136"
+        ],
+        "subTechniques": [
+          "T1136.003"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "97e2dec8-634d-53b8-9646-e8c998bd8b18",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS S3 Lifecycle Configuration Set",
+        "description": "Detects a lifecycle configuration being written to an S3 bucket; an attacker can add an expiration rule that deletes all objects. False positives: Infrastructure-as-code and storage administrators managing retention. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1485/T1485.001",
+        "severity": "Low",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"s3.amazonaws.com\"\n| where EventName == \"PutBucketLifecycle\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Impact"
+        ],
+        "techniques": [
+          "T1485"
+        ],
+        "subTechniques": [
+          "T1485.001"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "e0ae98d8-0b47-5250-9a41-e7519ded3fb7",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS S3 Bucket Deleted",
+        "description": "Detects deletion of an S3 bucket. False positives: Infrastructure-as-code pipelines tearing down environments. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1485",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"s3.amazonaws.com\"\n| where EventName == \"DeleteBucket\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Impact"
+        ],
+        "techniques": [
+          "T1485"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "be05192d-91a2-537d-a47b-a5a1a00aae22",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Bedrock Model Access Requested or Enabled",
+        "description": "Detects requests to enable access to Amazon Bedrock foundation models (use-case submission, model agreement, entitlement), seen when stolen AWS keys are used for LLM hijacking. False positives: Administrators enabling Bedrock models for approved projects. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1496/T1496.004",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"bedrock.amazonaws.com\"\n| where EventName in (\"PutUseCaseForModelAccess\", \"CreateFoundationModelAgreement\", \"PutFoundationModelEntitlement\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Impact"
+        ],
+        "techniques": [
+          "T1496"
+        ],
+        "subTechniques": [
+          "T1496.004"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "e14d1b19-cfab-50b8-bd27-d1b5d4a08250",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Snapshot or Image Sharing Permissions Modified",
+        "description": "Detects changes to who can use an EBS snapshot, AMI or RDS snapshot; adding another AWS account (or 'all') lets an attacker copy the data into an account they control. False positives: Backup and AMI-sharing pipelines between your own accounts (allowlist their account IDs). Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1537",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource in (\"ec2.amazonaws.com\", \"rds.amazonaws.com\")\n| where EventName in (\"ModifySnapshotAttribute\", \"ModifyImageAttribute\", \"ModifyDBSnapshotAttribute\", \"ModifyDBClusterSnapshotAttribute\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Exfiltration"
+        ],
+        "techniques": [
+          "T1537"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "d370b8d4-dac5-5494-a6bf-6cb8750a3ce4",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Secrets Manager Secrets Read in Bulk",
+        "description": "Detects BatchGetSecretValue, which returns the values of many Secrets Manager secrets in one call; attackers use it to collect every secret an identity can read. False positives: Applications that load several secrets at start-up with BatchGetSecretValue (allowlist their roles). Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1555/T1555.006",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"secretsmanager.amazonaws.com\"\n| where EventName == \"BatchGetSecretValue\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1555"
+        ],
+        "subTechniques": [
+          "T1555.006"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "628740e3-583e-526e-a06b-ec504e05878c",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS IAM MFA Device Deactivated or Deleted",
+        "description": "Detects DeactivateMFADevice and DeleteVirtualMFADevice, which remove multi-factor authentication from an IAM user. False positives: Users replacing a lost or new MFA device (followed by EnableMFADevice). Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1556/T1556.006",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"iam.amazonaws.com\"\n| where EventName in (\"DeactivateMFADevice\", \"DeleteVirtualMFADevice\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion",
+          "Persistence",
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1556"
+        ],
+        "subTechniques": [
+          "T1556.006"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "d258397b-ace8-5b7e-b1e4-d083fb42ec00",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS EC2 Root Volume Replaced (Instance Reverted)",
+        "description": "Detects CreateReplaceRootVolumeTask, which restores an instance's root volume to its launch state or a snapshot; it can erase evidence on the instance after an intrusion. False positives: Operations teams restoring instances from snapshots. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1578/T1578.004",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"ec2.amazonaws.com\"\n| where EventName == \"CreateReplaceRootVolumeTask\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1578"
+        ],
+        "subTechniques": [
+          "T1578.004"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "a34fba94-61ee-522d-ba63-357c7a0ad964",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Service Quota Increase Requested",
+        "description": "Detects RequestServiceQuotaIncrease, used before mass instance creation (e.g. for cryptomining) to raise vCPU or instance limits. False positives: Planned capacity increases by cloud operations teams. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1578/T1578.005",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"servicequotas.amazonaws.com\"\n| where EventName == \"RequestServiceQuotaIncrease\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1578"
+        ],
+        "subTechniques": [
+          "T1578.005"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "5a98d8cd-b290-50a6-aadd-ef53f7988b62",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Lambda Function URL Created Without Authentication",
+        "description": "Detects a Lambda function URL created or changed with AuthType NONE, which makes the function callable by anyone on the internet; attackers use it for persistence, C2 relays and running code in the victim's account. False positives: Public webhooks and APIs deliberately built on Lambda function URLs. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1648",
+        "severity": "Medium",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"lambda.amazonaws.com\"\n| where EventName in (\"CreateFunctionUrlConfig20211031\", \"UpdateFunctionUrlConfig20211031\")\n| where RequestParameters contains \"NONE\"\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Execution"
+        ],
+        "techniques": [
+          "T1648"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "9c937129-4f1f-53f7-b6f0-4f9d97cbdcfd",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Systems Manager Command or Session Started",
+        "description": "Detects SSM SendCommand and StartSession, which run commands or open a shell on EC2 instances through the SSM agent, without network access to the instance. False positives: Operations teams and automation (patching, Ansible / SSM documents) using Systems Manager. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1651",
+        "severity": "Low",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"ssm.amazonaws.com\"\n| where EventName in (\"SendCommand\", \"StartSession\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Execution"
+        ],
+        "techniques": [
+          "T1651"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "c7ce74e8-74ae-5059-9fc3-bce06c5384cb",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Account Left, Removed or Moved in the Organization",
+        "description": "Detects LeaveOrganization, RemoveAccountFromOrganization and MoveAccount; moving an account out of the organization or into another OU drops its service control policies and central logging. False positives: Cloud platform teams reorganising accounts. Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1666",
+        "severity": "High",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource == \"organizations.amazonaws.com\"\n| where EventName in (\"LeaveOrganization\", \"RemoveAccountFromOrganization\", \"MoveAccount\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1666"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-04-01-preview",
+      "name": "949ef304-7041-59d2-a86b-26313d8ccf81",
+      "scope": "[concat('Microsoft.OperationalInsights/workspaces/', parameters('workspace'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "AWS Logging or Threat Detection Disabled or Deleted",
+        "description": "Detects CloudTrail StopLogging, DeleteTrail, UpdateTrail and PutEventSelectors, VPC DeleteFlowLogs, GuardDuty DeleteDetector / UpdateDetector and AWS Config StopConfigurationRecorder / DeleteConfigurationRecorder. False positives: Cloud platform teams changing logging configuration (expected only from infrastructure-as-code roles). Data source: AWSCloudTrail (Amazon Web Services connector). Source: https://github.com/arudmaestro/mitre-attack-detections/tree/main/detections/T1685/T1685.002",
+        "severity": "High",
+        "enabled": "[parameters('rulesEnabled')]",
+        "query": "AWSCloudTrail\n| where EventSource in (\"cloudtrail.amazonaws.com\", \"ec2.amazonaws.com\", \"guardduty.amazonaws.com\", \"config.amazonaws.com\")\n| where EventName in (\"StopLogging\", \"DeleteTrail\", \"UpdateTrail\", \"PutEventSelectors\", \"DeleteFlowLogs\", \"DeleteDetector\", \"UpdateDetector\", \"StopConfigurationRecorder\", \"DeleteConfigurationRecorder\")\n| project TimeGenerated, EventSource, EventName, UserIdentityArn, SourceIpAddress, AWSRegion, ErrorCode, RequestParameters",
+        "queryFrequency": "PT15M",
+        "queryPeriod": "PT30M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT1H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1685"
+        ],
+        "subTechniques": [
+          "T1685.002"
+        ],
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserIdentityArn"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "SourceIpAddress"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT5H",
+            "matchingMethod": "AllEntities"
+          }
+        }
+      }
+    }
+  ]
+}

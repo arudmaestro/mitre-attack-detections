@@ -6,3 +6,4 @@
 4. Sigma is the source of truth; Splunk and Sentinel queries must match its logic.
 5. Follow [docs/conventions.md](docs/conventions.md).
 6. After adding or removing rules, regenerate the coverage map with `python .github/ci/build_navigator_layers.py <enterprise-attack-20.1.json> .` and commit the files in `coverage/`; CI fails if they are out of date.
+7. After adding or changing Splunk or Sentinel queries, regenerate the import packages with `python .github/ci/build_packages.py .` and commit the files in `packages/`; CI fails if they are out of date.

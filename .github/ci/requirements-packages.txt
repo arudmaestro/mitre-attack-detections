@@ -1,0 +1,4 @@
+# Import-package build and validation (Python 3.9). splunk-appinspect needs libmagic (preinstalled on ubuntu runners).
+PyYAML==6.0.3
+jsonschema==4.23.0
+splunk-appinspect==4.4.0
